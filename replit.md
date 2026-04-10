@@ -2,7 +2,17 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+User forum application ("The Porch") — a community discussion platform built as a pnpm workspace monorepo using TypeScript.
+
+## App
+
+- **Forum frontend** (`artifacts/forum`): React + Vite web app at `/` with pages for home dashboard, thread list, thread detail with replies, and new thread creation
+- **API server** (`artifacts/api-server`): Express 5 REST API at `/api` with endpoints for threads, replies, forum stats, recent activity, and categories
+
+## Data Model
+
+- **threads**: id, title, content, author, category, reply_count, created_at, updated_at
+- **replies**: id, thread_id (FK → threads), content, author, created_at
 
 ## Stack
 
@@ -10,6 +20,7 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Node.js version**: 24
 - **Package manager**: pnpm
 - **TypeScript version**: 5.9
+- **Frontend**: React + Vite + Tailwind CSS + shadcn/ui + wouter
 - **API framework**: Express 5
 - **Database**: PostgreSQL + Drizzle ORM
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`

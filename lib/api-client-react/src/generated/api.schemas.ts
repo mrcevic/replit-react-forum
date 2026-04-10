@@ -8,3 +8,77 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface Thread {
+  id: number;
+  title: string;
+  content: string;
+  author: string;
+  category: string;
+  replyCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Reply {
+  id: number;
+  threadId: number;
+  content: string;
+  author: string;
+  createdAt: string;
+}
+
+export interface ThreadDetail {
+  id: number;
+  title: string;
+  content: string;
+  author: string;
+  category: string;
+  replyCount: number;
+  createdAt: string;
+  updatedAt: string;
+  replies: Reply[];
+}
+
+export interface CreateThread {
+  title: string;
+  content: string;
+  author: string;
+  category: string;
+}
+
+export interface CreateReply {
+  content: string;
+  author: string;
+}
+
+export interface CategoryCount {
+  category: string;
+  count: number;
+}
+
+export interface ForumStats {
+  totalThreads: number;
+  totalReplies: number;
+  activeToday: number;
+  topCategories: CategoryCount[];
+}
+
+export interface ActivityItem {
+  id: number;
+  type: string;
+  title: string;
+  author: string;
+  threadId: number;
+  createdAt: string;
+}
+
+export interface Category {
+  name: string;
+  threadCount: number;
+}
+
+export type ListThreadsParams = {
+  search?: string;
+  category?: string;
+};

@@ -14,3 +14,111 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary List all threads
+ */
+export const ListThreadsQueryParams = zod.object({
+  search: zod.coerce.string().optional(),
+  category: zod.coerce.string().optional(),
+});
+
+export const ListThreadsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  content: zod.string(),
+  author: zod.string(),
+  category: zod.string(),
+  replyCount: zod.number(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListThreadsResponse = zod.array(ListThreadsResponseItem);
+
+/**
+ * @summary Create a new thread
+ */
+export const CreateThreadBody = zod.object({
+  title: zod.string(),
+  content: zod.string(),
+  author: zod.string(),
+  category: zod.string(),
+});
+
+/**
+ * @summary Get a thread by ID
+ */
+export const GetThreadParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetThreadResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  content: zod.string(),
+  author: zod.string(),
+  category: zod.string(),
+  replyCount: zod.number(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+  replies: zod.array(
+    zod.object({
+      id: zod.number(),
+      threadId: zod.number(),
+      content: zod.string(),
+      author: zod.string(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+/**
+ * @summary Add a reply to a thread
+ */
+export const CreateReplyParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const CreateReplyBody = zod.object({
+  content: zod.string(),
+  author: zod.string(),
+});
+
+/**
+ * @summary Get forum statistics
+ */
+export const GetForumStatsResponse = zod.object({
+  totalThreads: zod.number(),
+  totalReplies: zod.number(),
+  activeToday: zod.number(),
+  topCategories: zod.array(
+    zod.object({
+      category: zod.string(),
+      count: zod.number(),
+    }),
+  ),
+});
+
+/**
+ * @summary Get recent forum activity
+ */
+export const GetRecentActivityResponseItem = zod.object({
+  id: zod.number(),
+  type: zod.string(),
+  title: zod.string(),
+  author: zod.string(),
+  threadId: zod.number(),
+  createdAt: zod.coerce.date(),
+});
+export const GetRecentActivityResponse = zod.array(
+  GetRecentActivityResponseItem,
+);
+
+/**
+ * @summary List all available categories
+ */
+export const ListCategoriesResponseItem = zod.object({
+  name: zod.string(),
+  threadCount: zod.number(),
+});
+export const ListCategoriesResponse = zod.array(ListCategoriesResponseItem);

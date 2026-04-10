@@ -6,4 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./activityItem";
+export * from "./category";
+export * from "./categoryCount";
+export * from "./createReply";
+export * from "./createThread";
+export * from "./forumStats";
 export * from "./healthStatus";
+export * from "./listThreadsParams";
+export * from "./reply";
+export * from "./thread";
+export * from "./threadDetail";

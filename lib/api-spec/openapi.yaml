@@ -10,6 +10,13 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: threads
+    description: Forum thread operations
+  - name: replies
+    description: Thread reply operations
+  - name: forum
+    description: Forum stats and activity
+
 paths:
   /healthz:
     get:
@@ -24,6 +31,137 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /threads:
+    get:
+      operationId: listThreads
+      tags: [threads]
+      summary: List all threads
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of threads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Thread"
+    post:
+      operationId: createThread
+      tags: [threads]
+      summary: Create a new thread
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateThread"
+      responses:
+        "201":
+          description: Thread created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Thread"
+
+  /threads/{id}:
+    get:
+      operationId: getThread
+      tags: [threads]
+      summary: Get a thread by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Thread details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreadDetail"
+        "404":
+          description: Thread not found
+
+  /threads/{id}/replies:
+    post:
+      operationId: createReply
+      tags: [replies]
+      summary: Add a reply to a thread
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReply"
+      responses:
+        "201":
+          description: Reply created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reply"
+
+  /forum/stats:
+    get:
+      operationId: getForumStats
+      tags: [forum]
+      summary: Get forum statistics
+      responses:
+        "200":
+          description: Forum stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumStats"
+
+  /forum/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [forum]
+      summary: Get recent forum activity
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [forum]
+      summary: List all available categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +172,183 @@ components:
       required:
         - status
 
+    Thread:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        author:
+          type: string
+        category:
+          type: string
+        replyCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - content
+        - author
+        - category
+        - replyCount
+        - createdAt
+        - updatedAt
+
+    ThreadDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        author:
+          type: string
+        category:
+          type: string
+        replyCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        replies:
+          type: array
+          items:
+            $ref: "#/components/schemas/Reply"
+      required:
+        - id
+        - title
+        - content
+        - author
+        - category
+        - replyCount
+        - createdAt
+        - updatedAt
+        - replies
+
+    Reply:
+      type: object
+      properties:
+        id:
+          type: integer
+        threadId:
+          type: integer
+        content:
+          type: string
+        author:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - threadId
+        - content
+        - author
+        - createdAt
+
+    CreateThread:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        author:
+          type: string
+        category:
+          type: string
+      required:
+        - title
+        - content
+        - author
+        - category
+
+    CreateReply:
+      type: object
+      properties:
+        content:
+          type: string
+        author:
+          type: string
+      required:
+        - content
+        - author
+
+    ForumStats:
+      type: object
+      properties:
+        totalThreads:
+          type: integer
+        totalReplies:
+          type: integer
+        activeToday:
+          type: integer
+        topCategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+      required:
+        - totalThreads
+        - totalReplies
+        - activeToday
+        - topCategories
+
+    CategoryCount:
+      type: object
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+      required:
+        - category
+        - count
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        threadId:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - title
+        - author
+        - threadId
+        - createdAt
+
+    Category:
+      type: object
+      properties:
+        name:
+          type: string
+        threadCount:
+          type: integer
+      required:
+        - name
+        - threadCount

@@ -5,18 +5,32 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  ActivityItem,
+  Category,
+  CreateReply,
+  CreateThread,
+  ForumStats,
+  HealthStatus,
+  ListThreadsParams,
+  Reply,
+  Thread,
+  ThreadDetail,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -92,6 +106,583 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List all threads
+ */
+export const getListThreadsUrl = (params?: ListThreadsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/threads?${stringifiedParams}`
+    : `/api/threads`;
+};
+
+export const listThreads = async (
+  params?: ListThreadsParams,
+  options?: RequestInit,
+): Promise<Thread[]> => {
+  return customFetch<Thread[]>(getListThreadsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListThreadsQueryKey = (params?: ListThreadsParams) => {
+  return [`/api/threads`, ...(params ? [params] : [])] as const;
+};
+
+export const getListThreadsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listThreads>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListThreadsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listThreads>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListThreadsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listThreads>>> = ({
+    signal,
+  }) => listThreads(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listThreads>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListThreadsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listThreads>>
+>;
+export type ListThreadsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all threads
+ */
+
+export function useListThreads<
+  TData = Awaited<ReturnType<typeof listThreads>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListThreadsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listThreads>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListThreadsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new thread
+ */
+export const getCreateThreadUrl = () => {
+  return `/api/threads`;
+};
+
+export const createThread = async (
+  createThread: CreateThread,
+  options?: RequestInit,
+): Promise<Thread> => {
+  return customFetch<Thread>(getCreateThreadUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createThread),
+  });
+};
+
+export const getCreateThreadMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createThread>>,
+    TError,
+    { data: BodyType<CreateThread> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createThread>>,
+  TError,
+  { data: BodyType<CreateThread> },
+  TContext
+> => {
+  const mutationKey = ["createThread"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createThread>>,
+    { data: BodyType<CreateThread> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createThread(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateThreadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createThread>>
+>;
+export type CreateThreadMutationBody = BodyType<CreateThread>;
+export type CreateThreadMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a new thread
+ */
+export const useCreateThread = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createThread>>,
+    TError,
+    { data: BodyType<CreateThread> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createThread>>,
+  TError,
+  { data: BodyType<CreateThread> },
+  TContext
+> => {
+  return useMutation(getCreateThreadMutationOptions(options));
+};
+
+/**
+ * @summary Get a thread by ID
+ */
+export const getGetThreadUrl = (id: number) => {
+  return `/api/threads/${id}`;
+};
+
+export const getThread = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ThreadDetail> => {
+  return customFetch<ThreadDetail>(getGetThreadUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetThreadQueryKey = (id: number) => {
+  return [`/api/threads/${id}`] as const;
+};
+
+export const getGetThreadQueryOptions = <
+  TData = Awaited<ReturnType<typeof getThread>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getThread>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetThreadQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getThread>>> = ({
+    signal,
+  }) => getThread(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getThread>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetThreadQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getThread>>
+>;
+export type GetThreadQueryError = ErrorType<void>;
+
+/**
+ * @summary Get a thread by ID
+ */
+
+export function useGetThread<
+  TData = Awaited<ReturnType<typeof getThread>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getThread>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetThreadQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Add a reply to a thread
+ */
+export const getCreateReplyUrl = (id: number) => {
+  return `/api/threads/${id}/replies`;
+};
+
+export const createReply = async (
+  id: number,
+  createReply: CreateReply,
+  options?: RequestInit,
+): Promise<Reply> => {
+  return customFetch<Reply>(getCreateReplyUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createReply),
+  });
+};
+
+export const getCreateReplyMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createReply>>,
+    TError,
+    { id: number; data: BodyType<CreateReply> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createReply>>,
+  TError,
+  { id: number; data: BodyType<CreateReply> },
+  TContext
+> => {
+  const mutationKey = ["createReply"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createReply>>,
+    { id: number; data: BodyType<CreateReply> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createReply(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateReplyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createReply>>
+>;
+export type CreateReplyMutationBody = BodyType<CreateReply>;
+export type CreateReplyMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Add a reply to a thread
+ */
+export const useCreateReply = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createReply>>,
+    TError,
+    { id: number; data: BodyType<CreateReply> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createReply>>,
+  TError,
+  { id: number; data: BodyType<CreateReply> },
+  TContext
+> => {
+  return useMutation(getCreateReplyMutationOptions(options));
+};
+
+/**
+ * @summary Get forum statistics
+ */
+export const getGetForumStatsUrl = () => {
+  return `/api/forum/stats`;
+};
+
+export const getForumStats = async (
+  options?: RequestInit,
+): Promise<ForumStats> => {
+  return customFetch<ForumStats>(getGetForumStatsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetForumStatsQueryKey = () => {
+  return [`/api/forum/stats`] as const;
+};
+
+export const getGetForumStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getForumStats>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getForumStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetForumStatsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getForumStats>>> = ({
+    signal,
+  }) => getForumStats({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getForumStats>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetForumStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getForumStats>>
+>;
+export type GetForumStatsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get forum statistics
+ */
+
+export function useGetForumStats<
+  TData = Awaited<ReturnType<typeof getForumStats>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getForumStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetForumStatsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get recent forum activity
+ */
+export const getGetRecentActivityUrl = () => {
+  return `/api/forum/recent-activity`;
+};
+
+export const getRecentActivity = async (
+  options?: RequestInit,
+): Promise<ActivityItem[]> => {
+  return customFetch<ActivityItem[]>(getGetRecentActivityUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetRecentActivityQueryKey = () => {
+  return [`/api/forum/recent-activity`] as const;
+};
+
+export const getGetRecentActivityQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRecentActivity>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getRecentActivity>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetRecentActivityQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getRecentActivity>>
+  > = ({ signal }) => getRecentActivity({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRecentActivity>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetRecentActivityQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getRecentActivity>>
+>;
+export type GetRecentActivityQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get recent forum activity
+ */
+
+export function useGetRecentActivity<
+  TData = Awaited<ReturnType<typeof getRecentActivity>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getRecentActivity>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetRecentActivityQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List all available categories
+ */
+export const getListCategoriesUrl = () => {
+  return `/api/categories`;
+};
+
+export const listCategories = async (
+  options?: RequestInit,
+): Promise<Category[]> => {
+  return customFetch<Category[]>(getListCategoriesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCategoriesQueryKey = () => {
+  return [`/api/categories`] as const;
+};
+
+export const getListCategoriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCategories>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listCategories>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCategoriesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCategories>>> = ({
+    signal,
+  }) => listCategories({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCategories>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCategoriesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCategories>>
+>;
+export type ListCategoriesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all available categories
+ */
+
+export function useListCategories<
+  TData = Awaited<ReturnType<typeof listCategories>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listCategories>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCategoriesQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
