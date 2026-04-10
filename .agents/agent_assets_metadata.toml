@@ -1,0 +1,14 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "elWzSH_UkUjrwYywuHgNf"
+uri = "file://README.md"
+type = "text"
+title = "README.md"
+
+[[outputs]]
+id = "QLqoMdrbeRBRn_b_0N90L"
+uri = "file://API.md"
+type = "text"
+title = "API Documentation"
