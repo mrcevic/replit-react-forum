@@ -93,7 +93,7 @@ export default function Threads() {
         ) : threads && threads.length > 0 ? (
           <div className="divide-y divide-border">
             {threads.map(thread => (
-              <Link key={thread.id} href={`/threads/${thread.id}`}>
+              <Link key={thread.id} href={`/threads/${thread.id}`} className="block">
                 <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:bg-muted/50 transition-colors cursor-pointer">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
