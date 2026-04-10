@@ -36,7 +36,7 @@ export default function Threads() {
     setSearchQuery("");
     setCategory("all");
     // Remove query param without reload
-    window.history.pushState({}, "", "/threads");
+    window.history.pushState({}, "", "/");
   };
 
   return (

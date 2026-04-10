@@ -1,7 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=DM+Sans:ital,wght@0,400..700;1,400..700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
+
+@font-face {
+  font-family: 'BMWTypeNext';
+  src: url('https://www.bmw.co.uk/etc.clientlibs/bmw-web/clientlibs/clientlib-site/resources/fonts/BMWTypeNext-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -111,8 +118,8 @@
   --chart-4: 199 27% 22%;
   --chart-5: 201 20% 77%;
 
-  --app-font-sans: 'Inter', 'DM Sans', sans-serif;
-  --app-font-serif: 'Inter', sans-serif;
+  --app-font-sans: 'BMWTypeNext', Arial, sans-serif;
+  --app-font-serif: 'BMWTypeNext', Arial, sans-serif;
   --app-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --radius: 0.5rem;
   

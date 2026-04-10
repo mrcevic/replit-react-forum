@@ -106,7 +106,7 @@ export default function ThreadDetail() {
       <div className="text-center py-20">
         <h2 className="text-2xl font-semibold mb-4">Discussion not found</h2>
         <p className="text-muted-foreground mb-8">This thread might have been removed or doesn't exist.</p>
-        <Link href="/threads">
+        <Link href="/">
           <Button>Back to all discussions</Button>
         </Link>
       </div>
@@ -115,7 +115,7 @@ export default function ThreadDetail() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-12">
-      <Link href="/threads" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+      <Link href="/" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
         <ArrowLeft className="w-4 h-4 mr-2" />
         Back to discussions
       </Link>

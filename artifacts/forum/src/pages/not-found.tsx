@@ -16,7 +16,7 @@ export default function NotFound() {
         <div className="pt-4">
           <Link href="/">
             <Button size="lg" className="shadow-sm">
-              Return Home
+              Back to Discussions
             </Button>
           </Link>
         </div>

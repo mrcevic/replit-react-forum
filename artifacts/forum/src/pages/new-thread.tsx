@@ -64,7 +64,7 @@ export default function NewThread() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 max-w-3xl mx-auto pb-12">
-      <Link href="/threads" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+      <Link href="/" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
         <ArrowLeft className="w-4 h-4 mr-2" />
         Back to discussions
       </Link>
@@ -156,7 +156,7 @@ export default function NewThread() {
             />
 
             <div className="flex items-center justify-between pt-4 border-t border-border">
-              <Link href="/threads">
+              <Link href="/">
                 <Button type="button" variant="ghost" className="text-muted-foreground">
                   Cancel
                 </Button>
