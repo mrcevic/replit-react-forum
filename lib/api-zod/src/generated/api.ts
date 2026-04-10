@@ -200,3 +200,27 @@ export const ListAdminThreadsResponseItem = zod.object({
   updatedAt: zod.coerce.date(),
 });
 export const ListAdminThreadsResponse = zod.array(ListAdminThreadsResponseItem);
+
+/**
+ * @summary Update a thread
+ */
+export const UpdateThreadParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateThreadBody = zod.object({
+  title: zod.string().optional(),
+  content: zod.string().optional(),
+  category: zod.string().optional(),
+});
+
+export const UpdateThreadResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  content: zod.string(),
+  author: zod.string(),
+  category: zod.string(),
+  replyCount: zod.number(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});

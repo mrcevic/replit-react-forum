@@ -287,6 +287,33 @@ paths:
                 items:
                   $ref: "#/components/schemas/Thread"
 
+  /admin/threads/{id}:
+    patch:
+      operationId: updateThread
+      tags: [admin]
+      summary: Update a thread
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateThread"
+      responses:
+        "200":
+          description: Thread updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Thread"
+        "404":
+          description: Thread not found
+
 components:
   schemas:
     HealthStatus:
@@ -508,6 +535,16 @@ components:
           type: string
       required:
         - name
+
+    UpdateThread:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
 
     UpdateCategory:
       type: object

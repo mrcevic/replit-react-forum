@@ -2,17 +2,23 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { format } from "date-fns";
-import { Trash2, ArrowLeft, MessageSquare } from "lucide-react";
+import { Trash2, ArrowLeft, MessageSquare, Pencil } from "lucide-react";
 import { 
   useListAdminThreads, 
+  useUpdateThread,
   useDeleteThread,
+  useListCategories,
   getListAdminThreadsQueryKey,
   getListThreadsQueryKey,
   getGetForumStatsQueryKey,
   getGetRecentActivityQueryKey
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 
@@ -20,15 +26,39 @@ export default function AdminThreads() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { data: threads, isLoading } = useListAdminThreads();
+  const { data: categories } = useListCategories();
+  const updateThread = useUpdateThread();
   const deleteThread = useDeleteThread();
 
+  const [editingThread, setEditingThread] = useState<any>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [formData, setFormData] = useState({ title: "", content: "", category: "" });
 
   const invalidateQueries = () => {
     queryClient.invalidateQueries({ queryKey: getListAdminThreadsQueryKey() });
     queryClient.invalidateQueries({ queryKey: getListThreadsQueryKey() });
     queryClient.invalidateQueries({ queryKey: getGetForumStatsQueryKey() });
     queryClient.invalidateQueries({ queryKey: getGetRecentActivityQueryKey() });
+  };
+
+  const openEdit = (thread: any) => {
+    setEditingThread(thread);
+    setFormData({ title: thread.title, content: thread.content, category: thread.category });
+  };
+
+  const handleUpdate = () => {
+    if (!formData.title.trim() || !editingThread) return;
+    updateThread.mutate({ id: editingThread.id, data: formData }, {
+      onSuccess: () => {
+        toast({ title: "Thread updated successfully" });
+        setEditingThread(null);
+        setFormData({ title: "", content: "", category: "" });
+        invalidateQueries();
+      },
+      onError: () => {
+        toast({ title: "Failed to update thread", variant: "destructive" });
+      }
+    });
   };
 
   const handleDelete = () => {
@@ -91,6 +121,10 @@ export default function AdminThreads() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Button variant="outline" size="sm" onClick={() => openEdit(thread)}>
+                    <Pencil className="w-4 h-4 mr-2" />
+                    Edit
+                  </Button>
                   <Link href={`/threads/${thread.id}`}>
                     <Button variant="outline" size="sm">
                       View
@@ -107,7 +141,46 @@ export default function AdminThreads() {
         )}
       </div>
 
-      {/* Delete Alert */}
+      <Dialog open={!!editingThread} onOpenChange={(open) => {
+        if (!open) {
+          setEditingThread(null);
+          setFormData({ title: "", content: "", category: "" });
+        }
+      }}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Edit Thread</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Title</label>
+              <Input value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Category</label>
+              <Select value={formData.category} onValueChange={(val) => setFormData({ ...formData, category: val })}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories?.map(c => (
+                    <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Content</label>
+              <Textarea value={formData.content} onChange={e => setFormData({ ...formData, content: e.target.value })} rows={6} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingThread(null)}>Cancel</Button>
+            <Button onClick={handleUpdate} disabled={updateThread.isPending || !formData.title.trim()}>Save Changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <AlertDialog open={!!deleteId} onOpenChange={(open) => !open && setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

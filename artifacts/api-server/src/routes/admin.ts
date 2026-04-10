@@ -9,6 +9,9 @@ import {
   UpdateCategoryResponse,
   DeleteCategoryParams,
   ListAdminThreadsResponse,
+  UpdateThreadParams,
+  UpdateThreadBody,
+  UpdateThreadResponse,
   DeleteThreadParams,
   DeleteReplyParams,
 } from "@workspace/api-zod";
@@ -137,6 +140,48 @@ router.get("/admin/threads", async (_req, res): Promise<void> => {
     .orderBy(desc(threadsTable.createdAt));
 
   res.json(ListAdminThreadsResponse.parse(threads));
+});
+
+router.patch("/admin/threads/:id", async (req, res): Promise<void> => {
+  const params = UpdateThreadParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const parsed = UpdateThreadBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const [existing] = await db
+    .select()
+    .from(threadsTable)
+    .where(eq(threadsTable.id, params.data.id));
+
+  if (!existing) {
+    res.status(404).json({ error: "Thread not found" });
+    return;
+  }
+
+  const updateData: Record<string, string> = {};
+  if (parsed.data.title !== undefined) updateData.title = parsed.data.title;
+  if (parsed.data.content !== undefined) updateData.content = parsed.data.content;
+  if (parsed.data.category !== undefined) updateData.category = parsed.data.category;
+
+  if (Object.keys(updateData).length === 0) {
+    res.json(UpdateThreadResponse.parse(existing));
+    return;
+  }
+
+  const [updated] = await db
+    .update(threadsTable)
+    .set(updateData)
+    .where(eq(threadsTable.id, params.data.id))
+    .returning();
+
+  res.json(UpdateThreadResponse.parse(updated));
 });
 
 router.delete("/threads/:id", async (req, res): Promise<void> => {

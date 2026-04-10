@@ -91,6 +91,12 @@ export interface CreateCategory {
   description?: string;
 }
 
+export interface UpdateThread {
+  title?: string;
+  content?: string;
+  category?: string;
+}
+
 export interface UpdateCategory {
   name?: string;
   description?: string;

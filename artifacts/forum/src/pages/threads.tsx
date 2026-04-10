@@ -3,15 +3,13 @@ import { Link, useLocation } from "wouter";
 import { useListThreads, useListCategories } from "@workspace/api-client-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Search, MessageSquare, Clock, Filter, X, ArrowRight } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
+import { Search, MessageSquare, Filter, X } from "lucide-react";
+import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function Threads() {
   const [location] = useLocation();
-  // Get category from query string if present
   const searchParams = new URLSearchParams(window.location.search);
   const initialCategory = searchParams.get("category") || "all";
 
@@ -19,7 +17,6 @@ export default function Threads() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [category, setCategory] = useState(initialCategory);
 
-  // Debounce search
   useMemo(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
     return () => clearTimeout(timer);
@@ -35,7 +32,6 @@ export default function Threads() {
   const handleClearFilters = () => {
     setSearchQuery("");
     setCategory("all");
-    // Remove query param without reload
     window.history.pushState({}, "", "/");
   };
 
@@ -89,64 +85,40 @@ export default function Threads() {
         )}
       </div>
 
-      <div className="space-y-4">
+      <div className="border border-border rounded-xl bg-card overflow-hidden">
         {isLoading ? (
-          Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="bg-card p-6 rounded-xl border border-border">
-              <Skeleton className="h-6 w-2/3 mb-4" />
-              <div className="flex gap-4">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-4 w-24" />
-              </div>
-            </div>
-          ))
+          <div className="p-6 space-y-4">
+            {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-16 w-full" />)}
+          </div>
         ) : threads && threads.length > 0 ? (
-          threads.map(thread => (
-            <Link key={thread.id} href={`/threads/${thread.id}`}>
-              <div className="bg-card p-5 sm:p-6 rounded-xl border border-border shadow-sm hover:shadow-md hover:border-primary/30 transition-all group cursor-pointer">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="space-y-3 flex-1 min-w-0">
-                    <div className="flex items-center gap-3">
-                      <Badge variant="secondary" className="bg-secondary/15 text-secondary-foreground hover:bg-secondary/20">
+          <div className="divide-y divide-border">
+            {threads.map(thread => (
+              <Link key={thread.id} href={`/threads/${thread.id}`}>
+                <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:bg-muted/50 transition-colors cursor-pointer">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                         {thread.category}
-                      </Badge>
-                      <span className="text-sm text-muted-foreground flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5" />
-                        {formatDistanceToNow(new Date(thread.createdAt), { addSuffix: true })}
                       </span>
                     </div>
-                    
-                    <h3 className="text-xl font-medium group-hover:text-primary transition-colors line-clamp-2">
-                      {thread.title}
-                    </h3>
-                    
-                    <p className="text-muted-foreground line-clamp-2 text-sm leading-relaxed">
-                      {thread.content}
-                    </p>
-                    
-                    <div className="flex items-center gap-4 text-sm font-medium text-foreground/80 pt-1">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold">
-                          {thread.author.charAt(0).toUpperCase()}
-                        </div>
-                        <span>{thread.author}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-muted-foreground">
-                        <MessageSquare className="w-4 h-4" />
-                        <span>{thread.replyCount} {thread.replyCount === 1 ? 'reply' : 'replies'}</span>
-                      </div>
+                    <h3 className="font-medium text-lg text-foreground truncate group-hover:text-primary transition-colors">{thread.title}</h3>
+                    <div className="flex gap-4 mt-2 text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground">{thread.author}</span>
+                      <span>•</span>
+                      <span className="flex items-center gap-1">
+                        <MessageSquare className="w-3 h-3" />
+                        {thread.replyCount} {thread.replyCount === 1 ? 'reply' : 'replies'}
+                      </span>
+                      <span>•</span>
+                      <span>{format(new Date(thread.createdAt), 'MMM d, yyyy')}</span>
                     </div>
                   </div>
-                  
-                  <div className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-muted group-hover:bg-primary/10 group-hover:text-primary transition-colors flex-shrink-0">
-                    <ArrowRight className="w-5 h-5" />
-                  </div>
                 </div>
-              </div>
-            </Link>
-          ))
+              </Link>
+            ))}
+          </div>
         ) : (
-          <div className="text-center py-20 bg-card rounded-xl border border-dashed border-border">
+          <div className="p-12 text-center text-muted-foreground">
             <MessageSquare className="w-12 h-12 mx-auto text-muted-foreground/30 mb-4" />
             <h3 className="text-xl font-medium text-foreground mb-2">No discussions found</h3>
             <p className="text-muted-foreground mb-6">Try adjusting your search or filters.</p>

@@ -30,6 +30,7 @@ import type {
   Thread,
   ThreadDetail,
   UpdateCategory,
+  UpdateThread,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -1268,3 +1269,90 @@ export function useListAdminThreads<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Update a thread
+ */
+export const getUpdateThreadUrl = (id: number) => {
+  return `/api/admin/threads/${id}`;
+};
+
+export const updateThread = async (
+  id: number,
+  updateThread: UpdateThread,
+  options?: RequestInit,
+): Promise<Thread> => {
+  return customFetch<Thread>(getUpdateThreadUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateThread),
+  });
+};
+
+export const getUpdateThreadMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateThread>>,
+    TError,
+    { id: number; data: BodyType<UpdateThread> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateThread>>,
+  TError,
+  { id: number; data: BodyType<UpdateThread> },
+  TContext
+> => {
+  const mutationKey = ["updateThread"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateThread>>,
+    { id: number; data: BodyType<UpdateThread> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateThread(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateThreadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateThread>>
+>;
+export type UpdateThreadMutationBody = BodyType<UpdateThread>;
+export type UpdateThreadMutationError = ErrorType<void>;
+
+/**
+ * @summary Update a thread
+ */
+export const useUpdateThread = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateThread>>,
+    TError,
+    { id: number; data: BodyType<UpdateThread> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateThread>>,
+  TError,
+  { id: number; data: BodyType<UpdateThread> },
+  TContext
+> => {
+  return useMutation(getUpdateThreadMutationOptions(options));
+};

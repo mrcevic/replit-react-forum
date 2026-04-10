@@ -20,3 +20,4 @@ export * from "./reply";
 export * from "./thread";
 export * from "./threadDetail";
 export * from "./updateCategory";
+export * from "./updateThread";
