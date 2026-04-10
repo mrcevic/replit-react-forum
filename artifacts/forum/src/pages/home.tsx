@@ -13,7 +13,7 @@ export default function Home() {
   return (
     <div className="space-y-12 animate-in fade-in duration-500">
       <header className="space-y-4">
-        <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground tracking-tight">
+        <h1 className="text-4xl md:text-5xl font-bold text-foreground tracking-tight">
           Welcome to The Porch
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
@@ -45,7 +45,7 @@ export default function Home() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-serif font-semibold">Recent Activity</h2>
+            <h2 className="text-2xl font-semibold">Recent Activity</h2>
             <Link href="/threads" className="text-sm font-medium text-primary hover:underline flex items-center">
               View all <ChevronRight className="w-4 h-4 ml-1" />
             </Link>
@@ -99,7 +99,7 @@ export default function Home() {
         </div>
 
         <div className="space-y-6">
-          <h2 className="text-2xl font-serif font-semibold">Categories</h2>
+          <h2 className="text-2xl font-semibold">Categories</h2>
           
           <div className="bg-card border border-border rounded-xl shadow-sm p-4 space-y-2">
             {categoriesLoading ? (
@@ -145,7 +145,7 @@ function StatsCard({ title, value, icon: Icon, loading }: { title: string, value
         {loading ? (
           <Skeleton className="h-8 w-20" />
         ) : (
-          <div className="text-3xl font-bold text-foreground font-serif">{value || 0}</div>
+          <div className="text-3xl font-bold text-foreground">{value || 0}</div>
         )}
       </CardContent>
     </Card>

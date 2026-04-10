@@ -102,7 +102,7 @@ export default function AdminCategories() {
             <Link href="/admin" className="text-muted-foreground hover:text-foreground">
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <h1 className="text-3xl font-serif font-bold text-indigo-950 dark:text-indigo-100 tracking-tight">Categories</h1>
+            <h1 className="text-3xl font-semibold text-foreground tracking-tight">Categories</h1>
           </div>
           <p className="text-muted-foreground">Manage your forum structure</p>
         </div>
@@ -112,7 +112,7 @@ export default function AdminCategories() {
           if (!open) setFormData({ name: "", description: "" });
         }}>
           <DialogTrigger asChild>
-            <Button className="bg-indigo-600 hover:bg-indigo-700 text-white">
+            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
               <Plus className="w-4 h-4 mr-2" />
               New Category
             </Button>

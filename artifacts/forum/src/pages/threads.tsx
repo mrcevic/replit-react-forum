@@ -43,7 +43,7 @@ export default function Threads() {
     <div className="space-y-8 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2">
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground">Discussions</h1>
+          <h1 className="text-3xl md:text-4xl font-semibold text-foreground">Discussions</h1>
           <p className="text-muted-foreground text-lg">Join the conversation or start a new one.</p>
         </div>
         <Link href="/new-thread">
@@ -116,7 +116,7 @@ export default function Threads() {
                       </span>
                     </div>
                     
-                    <h3 className="text-xl font-medium font-serif group-hover:text-primary transition-colors line-clamp-2">
+                    <h3 className="text-xl font-medium group-hover:text-primary transition-colors line-clamp-2">
                       {thread.title}
                     </h3>
                     
@@ -148,7 +148,7 @@ export default function Threads() {
         ) : (
           <div className="text-center py-20 bg-card rounded-xl border border-dashed border-border">
             <MessageSquare className="w-12 h-12 mx-auto text-muted-foreground/30 mb-4" />
-            <h3 className="text-xl font-serif font-medium text-foreground mb-2">No discussions found</h3>
+            <h3 className="text-xl font-medium text-foreground mb-2">No discussions found</h3>
             <p className="text-muted-foreground mb-6">Try adjusting your search or filters.</p>
             <Button variant="outline" onClick={handleClearFilters}>Clear all filters</Button>
           </div>

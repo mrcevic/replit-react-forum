@@ -53,7 +53,7 @@ export default function AdminThreads() {
             <Link href="/admin" className="text-muted-foreground hover:text-foreground">
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <h1 className="text-3xl font-serif font-bold text-indigo-950 dark:text-indigo-100 tracking-tight">Threads</h1>
+            <h1 className="text-3xl font-semibold text-foreground tracking-tight">Threads</h1>
           </div>
           <p className="text-muted-foreground">Moderate community discussions</p>
         </div>
@@ -74,7 +74,7 @@ export default function AdminThreads() {
               <div key={thread.id} className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:bg-muted/50 transition-colors">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-400">
+                    <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
                       {thread.category}
                     </span>
                   </div>

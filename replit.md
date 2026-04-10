@@ -22,6 +22,13 @@ User forum application ("The Porch") — a community discussion platform built a
 - `/admin/threads` — view and delete threads with confirmation dialog
 - Reply deletion available on thread detail pages
 
+## Design
+
+- **Color palette**: BMW-inspired — Primary Blue #0064B2, Accent Blue #4599FE, Deep Navy #031E49, White #FFFFFF, Red Accent #EE0405, Grey #2D4046/#B8CAD1
+- **Fonts**: Inter (sans-serif) + DM Sans (body)
+- **Sidebar**: Deep navy background with white text and blue accent buttons
+- **Theme**: CSS custom properties for light/dark mode via Tailwind v4
+
 ## Stack
 
 - **Monorepo tool**: pnpm workspaces

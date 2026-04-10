@@ -104,7 +104,7 @@ export default function ThreadDetail() {
   if (isError || !thread) {
     return (
       <div className="text-center py-20">
-        <h2 className="text-2xl font-serif font-bold mb-4">Discussion not found</h2>
+        <h2 className="text-2xl font-semibold mb-4">Discussion not found</h2>
         <p className="text-muted-foreground mb-8">This thread might have been removed or doesn't exist.</p>
         <Link href="/threads">
           <Button>Back to all discussions</Button>
@@ -125,7 +125,7 @@ export default function ThreadDetail() {
           <Badge className="bg-primary/10 text-primary hover:bg-primary/20 font-medium px-3 py-1 text-sm">
             {thread.category}
           </Badge>
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground leading-tight">
+          <h1 className="text-3xl md:text-4xl font-semibold text-foreground leading-tight">
             {thread.title}
           </h1>
         </div>
@@ -161,7 +161,7 @@ export default function ThreadDetail() {
       <div className="space-y-6 pt-6">
         <div className="flex items-center gap-3 border-b border-border pb-4">
           <MessageSquare className="w-5 h-5 text-primary" />
-          <h2 className="text-2xl font-serif font-semibold">
+          <h2 className="text-2xl font-semibold">
             {thread.replies.length} {thread.replies.length === 1 ? 'Reply' : 'Replies'}
           </h2>
         </div>
@@ -200,7 +200,7 @@ export default function ThreadDetail() {
       <div className="bg-muted/20 rounded-xl border border-border p-6 md:p-8 mt-8">
         <div className="flex items-center gap-3 mb-6">
           <CornerDownRight className="w-5 h-5 text-primary" />
-          <h3 className="text-xl font-serif font-semibold">Join the discussion</h3>
+          <h3 className="text-xl font-semibold">Join the discussion</h3>
         </div>
         
         <Form {...form}>

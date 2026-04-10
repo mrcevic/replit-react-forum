@@ -17,14 +17,14 @@ export function Layout({ children }: LayoutProps) {
   ];
 
   return (
-    <div className={`flex min-h-screen bg-background flex-col md:flex-row ${isAdmin ? 'admin-theme' : ''}`}>
-      <aside className={`w-full md:w-64 border-b md:border-b-0 md:border-r border-border flex-shrink-0 sticky top-0 md:h-screen md:overflow-y-auto ${isAdmin ? 'bg-zinc-950 text-zinc-50 border-zinc-800' : 'bg-sidebar'}`}>
+    <div className="flex min-h-screen bg-background flex-col md:flex-row">
+      <aside className="w-full md:w-64 border-b md:border-b-0 md:border-r border-sidebar-border flex-shrink-0 sticky top-0 md:h-screen md:overflow-y-auto bg-sidebar">
         <div className="p-6">
-          <Link href="/" className={`flex items-center gap-3 mb-8 hover:opacity-80 transition-opacity ${isAdmin ? 'text-zinc-50' : 'text-primary'}`}>
-            <div className={`p-2 rounded-xl ${isAdmin ? 'bg-zinc-800 text-zinc-50' : 'bg-primary/10'}`}>
-              <MessageSquare className="w-6 h-6" />
+          <Link href="/" className="flex items-center gap-3 mb-8 hover:opacity-80 transition-opacity text-sidebar-foreground">
+            <div className="p-2 rounded-lg bg-sidebar-primary/20">
+              <MessageSquare className="w-6 h-6 text-sidebar-primary" />
             </div>
-            <span className="font-serif text-xl font-semibold tracking-tight">The Porch</span>
+            <span className="text-xl font-semibold tracking-tight">The Porch</span>
           </Link>
 
           <nav className="space-y-1.5 mb-8">
@@ -34,8 +34,8 @@ export function Layout({ children }: LayoutProps) {
                   variant={location === item.href ? "secondary" : "ghost"}
                   className={`w-full justify-start text-base h-11 ${
                     location === item.href 
-                      ? (isAdmin ? "bg-zinc-800 text-zinc-50 hover:bg-zinc-800/80 font-medium" : "bg-primary/10 text-primary hover:bg-primary/15 font-medium")
-                      : (isAdmin ? "text-zinc-400 hover:text-zinc-50 hover:bg-zinc-900" : "text-muted-foreground hover:text-foreground")
+                      ? "bg-sidebar-accent text-sidebar-foreground hover:bg-sidebar-accent/80 font-medium"
+                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent/50"
                   }`}
                 >
                   <item.icon className="mr-3 w-5 h-5" />
@@ -45,23 +45,23 @@ export function Layout({ children }: LayoutProps) {
             ))}
           </nav>
 
-          <div className={`pt-4 border-t ${isAdmin ? 'border-zinc-800' : 'border-border'}`}>
+          <div className="pt-4 border-t border-sidebar-border">
             <Link href="/new-thread">
-              <Button className={`w-full h-12 text-base font-medium shadow-sm hover:shadow-md transition-all ${isAdmin ? 'bg-zinc-50 text-zinc-900 hover:bg-zinc-200' : ''}`}>
+              <Button className="w-full h-12 text-base font-medium shadow-sm hover:shadow-md transition-all bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90">
                 <PenSquare className="mr-2 w-5 h-5" />
                 Start a Topic
               </Button>
             </Link>
           </div>
 
-          <div className={`mt-8 pt-4 border-t ${isAdmin ? 'border-zinc-800' : 'border-border'}`}>
+          <div className="mt-8 pt-4 border-t border-sidebar-border">
             <Link href="/admin">
               <Button
                 variant={isAdmin ? "secondary" : "ghost"}
                 className={`w-full justify-start text-base h-11 ${
                   isAdmin 
-                    ? "bg-indigo-600 text-white hover:bg-indigo-700 font-medium" 
-                    : "text-muted-foreground hover:text-foreground hover:bg-indigo-50 hover:text-indigo-600"
+                    ? "bg-primary text-primary-foreground font-medium" 
+                    : "text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent/50"
                 }`}
               >
                 <ShieldAlert className="mr-3 w-5 h-5" />

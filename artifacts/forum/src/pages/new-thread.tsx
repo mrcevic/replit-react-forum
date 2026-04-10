@@ -70,7 +70,7 @@ export default function NewThread() {
       </Link>
 
       <div className="space-y-2">
-        <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground">Start a New Topic</h1>
+        <h1 className="text-3xl md:text-4xl font-semibold text-foreground">Start a New Topic</h1>
         <p className="text-muted-foreground text-lg">Share a question, idea, or thought with the community.</p>
       </div>
 
