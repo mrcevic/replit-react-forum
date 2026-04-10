@@ -15,6 +15,12 @@ User forum application — a community discussion platform built as a pnpm works
 - **replies**: id, thread_id (FK → threads), content, author, created_at
 - **categories**: id, name (unique), description, created_at
 
+## Admin Features (accessible at /admin, no public link)
+
+- `/admin` — admin dashboard overview
+- `/admin/categories` — create, edit, delete categories
+- `/admin/threads` — view and delete threads with confirmation dialog
+
 ## Design
 
 - **Color palette**: BMW-inspired — Primary Blue #0064B2, Accent Blue #4599FE, Deep Navy #031E49, White #FFFFFF, Red Accent #EE0405, Grey #2D4046/#B8CAD1
