@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, desc, sql, ilike, and } from "drizzle-orm";
-import { db, threadsTable, repliesTable } from "@workspace/db";
+import { db, threadsTable, repliesTable, categoriesTable } from "@workspace/db";
 import {
   ListThreadsQueryParams,
   ListThreadsResponse,
@@ -214,15 +214,21 @@ router.get("/forum/recent-activity", async (_req, res): Promise<void> => {
 
 router.get("/categories", async (_req, res): Promise<void> => {
   const categories = await db
-    .select({
-      name: threadsTable.category,
-      threadCount: sql<number>`count(*)::int`,
-    })
-    .from(threadsTable)
-    .groupBy(threadsTable.category)
-    .orderBy(desc(sql`count(*)`));
+    .select()
+    .from(categoriesTable)
+    .orderBy(categoriesTable.name);
 
-  res.json(ListCategoriesResponse.parse(categories));
+  const result = await Promise.all(
+    categories.map(async (cat) => {
+      const [count] = await db
+        .select({ threadCount: sql<number>`count(*)::int` })
+        .from(threadsTable)
+        .where(eq(threadsTable.category, cat.name));
+      return { name: cat.name, threadCount: count.threadCount };
+    })
+  );
+
+  res.json(ListCategoriesResponse.parse(result));
 });
 
 export default router;

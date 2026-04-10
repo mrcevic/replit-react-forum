@@ -6,13 +6,21 @@ User forum application ("The Porch") — a community discussion platform built a
 
 ## App
 
-- **Forum frontend** (`artifacts/forum`): React + Vite web app at `/` with pages for home dashboard, thread list, thread detail with replies, and new thread creation
-- **API server** (`artifacts/api-server`): Express 5 REST API at `/api` with endpoints for threads, replies, forum stats, recent activity, and categories
+- **Forum frontend** (`artifacts/forum`): React + Vite web app at `/` with pages for home dashboard, thread list, thread detail with replies, new thread creation, and admin panel
+- **API server** (`artifacts/api-server`): Express 5 REST API at `/api` with endpoints for threads, replies, forum stats, recent activity, categories, and admin operations
 
 ## Data Model
 
 - **threads**: id, title, content, author, category, reply_count, created_at, updated_at
 - **replies**: id, thread_id (FK → threads), content, author, created_at
+- **categories**: id, name (unique), description, created_at
+
+## Admin Features
+
+- `/admin` — admin dashboard overview
+- `/admin/categories` — create, edit, delete categories
+- `/admin/threads` — view and delete threads with confirmation dialog
+- Reply deletion available on thread detail pages
 
 ## Stack
 

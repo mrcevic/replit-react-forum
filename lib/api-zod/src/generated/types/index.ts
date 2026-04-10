@@ -7,8 +7,10 @@
  */
 
 export * from "./activityItem";
+export * from "./adminCategory";
 export * from "./category";
 export * from "./categoryCount";
+export * from "./createCategory";
 export * from "./createReply";
 export * from "./createThread";
 export * from "./forumStats";
@@ -17,3 +19,4 @@ export * from "./listThreadsParams";
 export * from "./reply";
 export * from "./thread";
 export * from "./threadDetail";
+export * from "./updateCategory";

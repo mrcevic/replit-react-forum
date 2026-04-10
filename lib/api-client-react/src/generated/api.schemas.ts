@@ -78,6 +78,24 @@ export interface Category {
   threadCount: number;
 }
 
+export interface AdminCategory {
+  id: number;
+  name: string;
+  description: string;
+  threadCount: number;
+  createdAt: string;
+}
+
+export interface CreateCategory {
+  name: string;
+  description?: string;
+}
+
+export interface UpdateCategory {
+  name?: string;
+  description?: string;
+}
+
 export type ListThreadsParams = {
   search?: string;
   category?: string;

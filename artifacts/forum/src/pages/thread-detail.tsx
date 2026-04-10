@@ -1,5 +1,6 @@
 import { useParams, Link } from "wouter";
-import { useGetThread, useCreateReply, getGetThreadQueryKey } from "@workspace/api-client-react";
+import { useState } from "react";
+import { useGetThread, useCreateReply, useDeleteReply, getGetThreadQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,8 +12,9 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from "@/component
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Clock, MessageSquare, User, CornerDownRight } from "lucide-react";
+import { ArrowLeft, Clock, MessageSquare, User, CornerDownRight, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 const replySchema = z.object({
   author: z.string().min(2, "Name must be at least 2 characters").max(50),
@@ -27,6 +29,8 @@ export default function ThreadDetail() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  const [deleteReplyId, setDeleteReplyId] = useState<number | null>(null);
+
   const { data: thread, isLoading, isError } = useGetThread(threadId, {
     query: {
       enabled: !isNaN(threadId) && threadId > 0
@@ -34,6 +38,7 @@ export default function ThreadDetail() {
   });
 
   const createReply = useCreateReply();
+  const deleteReply = useDeleteReply();
 
   const form = useForm<ReplyFormValues>({
     resolver: zodResolver(replySchema),
@@ -61,6 +66,23 @@ export default function ThreadDetail() {
             description: "Could not post your reply. Please try again.",
             variant: "destructive",
           });
+        }
+      }
+    );
+  };
+
+  const handleDeleteReply = () => {
+    if (!deleteReplyId) return;
+    deleteReply.mutate(
+      { id: deleteReplyId },
+      {
+        onSuccess: () => {
+          toast({ title: "Reply deleted successfully" });
+          setDeleteReplyId(null);
+          queryClient.invalidateQueries({ queryKey: getGetThreadQueryKey(threadId) });
+        },
+        onError: () => {
+          toast({ title: "Failed to delete reply", variant: "destructive" });
         }
       }
     );
@@ -153,12 +175,17 @@ export default function ThreadDetail() {
                 </div>
                 <div className="w-px h-full bg-border group-last:bg-transparent" />
               </div>
-              <div className="flex-1 bg-card rounded-xl border border-border shadow-sm p-5 pb-6">
+              <div className="flex-1 bg-card rounded-xl border border-border shadow-sm p-5 pb-6 relative">
                 <div className="flex items-center justify-between mb-4">
                   <p className="font-medium text-foreground">{reply.author}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {format(new Date(reply.createdAt), "MMM d, h:mm a")}
-                  </p>
+                  <div className="flex items-center gap-3">
+                    <p className="text-xs text-muted-foreground">
+                      {format(new Date(reply.createdAt), "MMM d, h:mm a")}
+                    </p>
+                    <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-destructive sm:opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => setDeleteReplyId(reply.id)}>
+                      <Trash2 className="w-3 h-3" />
+                    </Button>
+                  </div>
                 </div>
                 <div className="text-foreground/90 leading-relaxed whitespace-pre-wrap">
                   {reply.content}
@@ -219,6 +246,21 @@ export default function ThreadDetail() {
           </form>
         </Form>
       </div>
+
+      <AlertDialog open={!!deleteReplyId} onOpenChange={(open) => !open && setDeleteReplyId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Reply?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this reply? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteReply} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

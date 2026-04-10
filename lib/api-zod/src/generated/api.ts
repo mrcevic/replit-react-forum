@@ -73,6 +73,13 @@ export const GetThreadResponse = zod.object({
 });
 
 /**
+ * @summary Delete a thread
+ */
+export const DeleteThreadParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
  * @summary Add a reply to a thread
  */
 export const CreateReplyParams = zod.object({
@@ -82,6 +89,13 @@ export const CreateReplyParams = zod.object({
 export const CreateReplyBody = zod.object({
   content: zod.string(),
   author: zod.string(),
+});
+
+/**
+ * @summary Delete a reply
+ */
+export const DeleteReplyParams = zod.object({
+  id: zod.coerce.number(),
 });
 
 /**
@@ -122,3 +136,67 @@ export const ListCategoriesResponseItem = zod.object({
   threadCount: zod.number(),
 });
 export const ListCategoriesResponse = zod.array(ListCategoriesResponseItem);
+
+/**
+ * @summary List all categories with details
+ */
+export const ListAdminCategoriesResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string(),
+  threadCount: zod.number(),
+  createdAt: zod.coerce.date(),
+});
+export const ListAdminCategoriesResponse = zod.array(
+  ListAdminCategoriesResponseItem,
+);
+
+/**
+ * @summary Create a new category
+ */
+export const CreateCategoryBody = zod.object({
+  name: zod.string(),
+  description: zod.string().optional(),
+});
+
+/**
+ * @summary Update a category
+ */
+export const UpdateCategoryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateCategoryBody = zod.object({
+  name: zod.string().optional(),
+  description: zod.string().optional(),
+});
+
+export const UpdateCategoryResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string(),
+  threadCount: zod.number(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a category
+ */
+export const DeleteCategoryParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List all threads for admin management
+ */
+export const ListAdminThreadsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  content: zod.string(),
+  author: zod.string(),
+  category: zod.string(),
+  replyCount: zod.number(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListAdminThreadsResponse = zod.array(ListAdminThreadsResponseItem);

@@ -16,6 +16,8 @@ tags:
     description: Thread reply operations
   - name: forum
     description: Forum stats and activity
+  - name: admin
+    description: Admin operations
 
 paths:
   /healthz:
@@ -93,6 +95,21 @@ paths:
                 $ref: "#/components/schemas/ThreadDetail"
         "404":
           description: Thread not found
+    delete:
+      operationId: deleteThread
+      tags: [admin]
+      summary: Delete a thread
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Thread deleted
+        "404":
+          description: Thread not found
 
   /threads/{id}/replies:
     post:
@@ -118,6 +135,23 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Reply"
+
+  /replies/{id}:
+    delete:
+      operationId: deleteReply
+      tags: [admin]
+      summary: Delete a reply
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Reply deleted
+        "404":
+          description: Reply not found
 
   /forum/stats:
     get:
@@ -161,6 +195,97 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Category"
+
+  /admin/categories:
+    get:
+      operationId: listAdminCategories
+      tags: [admin]
+      summary: List all categories with details
+      responses:
+        "200":
+          description: List of categories with details
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminCategory"
+    post:
+      operationId: createCategory
+      tags: [admin]
+      summary: Create a new category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCategory"
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCategory"
+        "409":
+          description: Category already exists
+
+  /admin/categories/{id}:
+    patch:
+      operationId: updateCategory
+      tags: [admin]
+      summary: Update a category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCategory"
+      responses:
+        "200":
+          description: Category updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminCategory"
+        "404":
+          description: Category not found
+    delete:
+      operationId: deleteCategory
+      tags: [admin]
+      summary: Delete a category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Category deleted
+        "404":
+          description: Category not found
+
+  /admin/threads:
+    get:
+      operationId: listAdminThreads
+      tags: [admin]
+      summary: List all threads for admin management
+      responses:
+        "200":
+          description: List of threads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Thread"
 
 components:
   schemas:
@@ -352,3 +477,42 @@ components:
       required:
         - name
         - threadCount
+
+    AdminCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        threadCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - description
+        - threadCount
+        - createdAt
+
+    CreateCategory:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+      required:
+        - name
+
+    UpdateCategory:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
