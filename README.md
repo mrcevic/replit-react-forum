@@ -61,7 +61,7 @@ Create a `.env` file in the project root (or set these in your hosting environme
 Ensure PostgreSQL is running, then push the schema:
 
 ```bash
-pnpm --filter @workspace/db run db:push
+pnpm --filter @workspace/db run push
 ```
 
 This creates the required tables (`threads`, `replies`, `categories`) automatically via Drizzle.
